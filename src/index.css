@@ -539,7 +539,7 @@ a.btn.row-edit, button.btn.row-edit, a.btn.row-view, button.btn.row-view { displ
 }
 .main > * { flex-shrink: 0; }
 .main > .wizard.book { flex: 1; min-height: 0; flex-shrink: 1; }
-.list-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px var(--page-pad); border-bottom: 1px solid var(--line); }
+.list-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 16px var(--page-pad); border-bottom: 1px solid var(--line); }
 .list-bar .finder { margin: 0; flex: 1 1 160px; width: auto; min-width: 0; }
 .list-bar .btn { margin-inline-start: auto; white-space: normal; }
 .list-bar select { max-width: 100%; }
@@ -671,11 +671,12 @@ a.btn.row-edit, button.btn.row-edit, a.btn.row-view, button.btn.row-view,
 .rail-block li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-weight: 500; }
 .rail-block small { color: var(--muted); font-weight: 400; }
 
-.card { overflow-x: auto; overflow-y: hidden; width: 100%; -webkit-overflow-scrolling: touch; }
+.card { overflow-x: auto; overflow-y: hidden; width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .card:has(.menu) { overflow: visible; }
-.card table { min-width: 640px; }
+.card table { min-width: 100%; width: 100%; }
 .card h2 { border-bottom: 1px solid var(--line); margin: 0; }
 table { width: 100%; border-collapse: collapse; }
+.stack-table { width: 100%; }
 th, td {
   text-align: left;
   padding: 11px 14px;
@@ -1091,7 +1092,7 @@ h1, h2, h3 { line-height: var(--leading-heading); font-weight: var(--weight-head
   .day-body form { grid-template-columns: 1.4fr 1fr 1fr auto; }
   .visit-grid { grid-template-columns: 1fr 1fr 1fr; }
   .wizard.book { height: 100%; }
-  .card table { min-width: 0; }
+  .card table, .stack-table { min-width: 100%; width: 100%; }
 }
 
 @media (min-width: 1280px) {
@@ -1483,7 +1484,7 @@ h1, h2, h3 { line-height: var(--leading-heading); font-weight: var(--weight-head
   }
   .card { overflow-x: auto; overflow-y: hidden; }
   .card:has(.menu) { overflow: visible; }
-  .stack-table { display: table; min-width: 0; }
+  .stack-table { display: table; width: 100%; min-width: 100%; }
   .stack-table thead { display: table-header-group; }
   .stack-table tbody { display: table-row-group; }
   .stack-table tr { display: table-row; margin: 0; border: none; border-radius: 0; }
@@ -1495,6 +1496,12 @@ h1, h2, h3 { line-height: var(--leading-heading); font-weight: var(--weight-head
   .row-more { display: grid; }
   .row-mobile-actions { display: none; }
   .main > * { width: min(100%, var(--content-max)); margin-inline: auto; }
+  .main:has(> .list-bar) {
+    padding-inline: var(--page-pad);
+  }
+  .main:has(> .list-bar) > .list-bar {
+    padding-inline: 0;
+  }
 }
 
 .net-banner {
