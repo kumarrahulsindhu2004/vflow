@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
 import { FiCalendar, FiEdit2 } from "react-icons/fi"
 import EmptyState from "../components/EmptyState.jsx"
@@ -20,6 +20,7 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
     return { year, month }
   })
   const [picked, setPicked] = useState(null)
+  const timesRef = useRef(null)
   const [params] = useSearchParams()
   const branchFilter = params.get("branch") || ""
   if (!person) return <div className="page"><EmptyState title="Not found" text="That person is not on this team." to={backTo} label="Back to team" /></div>
@@ -70,6 +71,15 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
     setCursor({ year: next.getUTCFullYear(), month: next.getUTCMonth() + 1 })
   }
 
+  function pickDate(ymd) {
+    setPicked(ymd)
+    requestAnimationFrame(() => {
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        timesRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })
+      }
+    })
+  }
+
   const pickedLabel = picked ? new Date(`${picked}T12:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : ""
 
   return (
@@ -104,7 +114,7 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
                 if (!date) return <span key={`e-${index}`} />
                 const ymd = `${cursor.year}-${String(cursor.month).padStart(2, "0")}-${String(date).padStart(2, "0")}`
                 return (
-                  <button key={ymd} type="button" className={`cal-day ${toneFor(ymd)} ${picked === ymd ? "picked" : ""} ${ymd === today ? "today" : ""}`} aria-label={ymd} aria-pressed={picked === ymd} onClick={() => setPicked(ymd)}>
+                  <button key={ymd} type="button" className={`cal-day ${toneFor(ymd)} ${picked === ymd ? "picked" : ""} ${ymd === today ? "today" : ""}`} aria-label={ymd} aria-pressed={picked === ymd} onClick={() => pickDate(ymd)}>
                     {date}
                   </button>
                 )
@@ -112,7 +122,7 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
             </div>
             <Legend items={[["free", "Works this day"], ["busy", "Not working"], ["leave", "On leave"]]} />
           </article>
-          <article className="panel leave-day">
+          <article className="panel leave-day" ref={timesRef}>
             <div className="panel-head">
               <div>
                 <h2>{picked ? pickedLabel : "Pick a date"}</h2>

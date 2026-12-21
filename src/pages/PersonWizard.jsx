@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { FiCheck, FiGrid, FiMapPin, FiPlus, FiShield, FiUser, FiUsers, FiX } from "react-icons/fi"
+import { FiCheck, FiMapPin, FiPlus, FiShield, FiUser, FiUsers, FiX } from "react-icons/fi"
 import EmptyState from "../components/EmptyState.jsx"
+import { ServiceIcon } from "../components/ServiceMark.jsx"
 import { useToast } from "../components/Toast.jsx"
 import { StepIntro, WizardActions, WizardHead } from "../components/Wizard.jsx"
 import { inr } from "../lib/format.js"
@@ -239,7 +240,7 @@ export default function PersonWizard({ scope, business, onSave, back, person }) 
                   return (
                     <label key={row._id} className={`opt big ${on ? "on" : ""}`}>
                       <input type="radio" name="spec" checked={on} onChange={() => { setMakingCategory(false); setCategoryId(String(row._id)) }} />
-                      <span className="opt-ico" aria-hidden="true"><FiGrid /></span>
+                      <ServiceIcon row={row} className="opt-ico service-ico" />
                       <b>{row.name}</b>
                       <span>{row.duration_minutes} min · {inr(row.price)}</span>
                       {on && <FiCheck className="pick-tick" aria-hidden="true" />}
