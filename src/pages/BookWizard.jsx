@@ -197,7 +197,7 @@ export default function BookWizard({ scope, onSaveVisit, onSaveCustomerVisit, ba
           )}
           {step === 2 && mode === "new" && (
             <>
-              <StepIntro title="How can the clinic reach them?" text="The phone number is shown on the patient record and the receipt." />
+              <StepIntro title="Contact details" text="Add a phone number so the clinic can reach the patient. It appears on the record and receipts." />
               <div className="grid book-contact">
                 <label>Phone <span className="optional">Optional</span><input name="phone" aria-invalid={invalid === "phone" || undefined} type="tel" inputMode="tel" autoComplete="tel" value={person.phone} onChange={(event) => setPersonField("phone", event.target.value)} enterKeyHint="next" placeholder="10-digit mobile number" /></label>
                 <label>Email <span className="optional">Optional</span><input name="email" aria-invalid={invalid === "email" || undefined} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={person.email} onChange={(event) => setPersonField("email", event.target.value)} onBlur={(event) => setHints((current) => ({ ...current, email: hintFor(event.target) }))} placeholder="name@example.com" /><HintLine text={hints.email} /></label>

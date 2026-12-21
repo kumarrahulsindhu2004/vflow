@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { FiCalendar, FiPlus, FiSun } from "react-icons/fi"
+import { FiCalendar, FiMapPin, FiPlus, FiSun, FiUser } from "react-icons/fi"
 import { ActionMenu, RowAction, useActionMenu } from "../components/ActionMenu.jsx"
 import EmptyState from "../components/EmptyState.jsx"
 import MonthBar, { Legend } from "../components/MonthBar.jsx"
 import PageHeader from "../components/PageHeader.jsx"
 import Pill from "../components/Pill.jsx"
-import { dateOnly, indiaClock, indiaDate, istStamp, minutesLabel, toMinutes, ymdWeekday } from "../lib/format.js"
+import { dateOnly, indiaClock, indiaDate, initials, istStamp, minutesLabel, toMinutes, ymdWeekday } from "../lib/format.js"
 import { WEEK_ORDER } from "../lib/schedule.js"
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -161,26 +161,40 @@ export default function LeavePage({ rows, users, branches, categories, visits, n
           </>
         ) : null}
       />
-      <div className="list-bar leave-picks">
+      <section className={`leave-picks${lockedUserId ? " is-single" : ""}`} aria-label="Doctor and branch">
         {!lockedUserId && (
-          <label className="inline-field">
-            <span>Doctor</span>
-            <select className="filter-select" value={doctorId} onChange={(event) => chooseDoctor(event.target.value)}>
+          <div className="leave-pick">
+            <span className="leave-pick-cap"><FiUser aria-hidden="true" />Doctor</span>
+            <div className="leave-pick-card">
+              <span className="avatar sm" aria-hidden="true">{person ? initials(person.name.replace(/^dr\.?\s+/i, "")) : "?"}</span>
+              <span className="leave-pick-copy">
+                <b>{person?.name || "No doctor selected"}</b>
+                <span>{person?.designation || (people.length ? "Choose a doctor below" : "No doctors on the team yet")}</span>
+              </span>
+            </div>
+            <select className="filter-select leave-pick-select" aria-label="Choose doctor" value={doctorId} onChange={(event) => chooseDoctor(event.target.value)}>
               {!people.length && <option value="">No doctors yet</option>}
               {people.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}
             </select>
-          </label>
+          </div>
         )}
-        <label className="inline-field">
-          <span>Branch</span>
-          <select className="filter-select" value={branchId} onChange={(event) => chooseBranch(event.target.value)} disabled={!doctorId}>
+        <div className="leave-pick">
+          <span className="leave-pick-cap"><FiMapPin aria-hidden="true" />Branch</span>
+          <div className="leave-pick-card">
+            <span className="leave-pick-ico" aria-hidden="true"><FiMapPin /></span>
+            <span className="leave-pick-copy">
+              <b>{place?.name || "No branch selected"}</b>
+              <span>{place?.address || (doctorId ? "Choose a branch below" : "Pick a doctor first")}</span>
+            </span>
+          </div>
+          <select className="filter-select leave-pick-select" aria-label="Choose branch" value={branchId} onChange={(event) => chooseBranch(event.target.value)} disabled={!doctorId}>
             {branchIds.map((id) => {
               const item = branches.find((row) => String(row._id) === String(id))
               return <option key={id} value={id}>{item ? `${item.name}${item.address ? ` · ${item.address}` : ""}` : nameOf.branch(id)}</option>
             })}
           </select>
-        </label>
-      </div>
+        </div>
+      </section>
       {!ready ? (
         <EmptyState
           icon={FiCalendar}

@@ -254,6 +254,10 @@
   transition: background var(--t-mid) var(--ease), color var(--t-mid) var(--ease);
 }
 .tab span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) {
+  .tab { font-size: 10px; letter-spacing: -0.01em; }
+  .tab span { letter-spacing: -0.02em; }
+}
 .tab.active { color: var(--brand-700); }
 .tab.active svg { background: var(--brand-100); color: var(--brand-700); }
 

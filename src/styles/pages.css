@@ -126,8 +126,57 @@
 .day-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 
 /* Availability and profile calendar */
-.leave-picks .inline-field { flex: 0 1 auto; }
-.leave-picks select { min-width: 200px; }
+.leave-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.leave-picks.is-single { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+.leave-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.leave-pick-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.leave-pick-cap svg { width: 13px; height: 13px; color: var(--brand-600); }
+.leave-pick-card { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.leave-pick-card .avatar { flex: none; }
+.leave-pick-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+.leave-pick-ico svg { width: 17px; height: 17px; }
+.leave-pick-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.leave-pick-copy b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leave-pick-copy > span { color: var(--text-3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leave-pick-select { width: 100%; min-width: 0; max-width: none; flex: none; height: 44px; min-height: 44px; align-self: stretch; }
+.leave-pick > * { flex: none; }
+.leave-pick > .leave-pick-select { flex: none; }
+@media (max-width: 767px) {
+  .leave-picks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .leave-pick { padding: 12px; }
+}
 
 .cal-layout {
   display: grid;

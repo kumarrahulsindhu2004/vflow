@@ -5,8 +5,6 @@ import { BrandMark } from "./Brand.jsx"
 import { initials } from "../lib/format.js"
 import { PHONE_TABS, navGroups, pathActive, sectionRoot } from "../lib/nav.js"
 
-const TAB_LABELS = { Appointments: "Bookings" }
-
 function NavItems({ items, home, counts, onPick }) {
   return navGroups(items).map((group) => (
     <div key={group.name || "main"} className="nav-group">
@@ -130,7 +128,7 @@ export default function DeskChrome({ title, items, counts, onLogout, home, clini
         {phoneItems.map(([path, label, , Icon]) => (
           <NavLink key={path} to={path} end={path === home} aria-label={label} className={({ isActive }) => `tab ${isActive ? "active" : ""}`}>
             {Icon && <Icon aria-hidden="true" />}
-            <span>{TAB_LABELS[label] || label}</span>
+            <span>{label}</span>
           </NavLink>
         ))}
         <button className={`tab ${moreActive || moreOpen ? "active" : ""}`} type="button" aria-expanded={moreOpen} aria-controls="more-sheet" onClick={() => moreOpen ? closeOverlay() : setMoreOpen(true)}>
