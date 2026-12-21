@@ -1,16 +1,18 @@
 import { dateOnly, indiaClock, istStamp, toMinutes, ymdWeekday } from "./format.js"
 
-export function branchNames(hours, branches, userId) {
-  const ids = [...new Set(
-    hours
+export function branchNames(hours, branches, userId, assigned = []) {
+  const ids = [...new Set([
+    ...hours
       .filter((row) => row.entry_type === "availability" && String(row.user_id) === String(userId) && row.branch_id)
       .map((row) => String(row.branch_id)),
-  )]
+    ...assigned.map((id) => String(id)),
+  ])]
   const names = ids.map((id) => branches.find((branch) => String(branch._id) === id)?.name).filter(Boolean)
   return names.length ? names.join(", ") : "—"
 }
 
-export function worksAt(hours, userId, branchId) {
+export function worksAt(hours, userId, branchId, assigned = []) {
+  if (branchId && assigned.map((id) => String(id)).includes(String(branchId))) return true
   return hours.some((row) => (
     row.entry_type === "availability"
     && row.status === "active"
@@ -40,6 +42,7 @@ export function categoriesForDoctor(scope, userId) {
 }
 
 export function dayWindows(scope, userId, branchId, ymd) {
+  if (!ymd) return []
   const key = ymdWeekday(ymd).slice(0, 3)
   return scope.leave_management.filter((row) => {
     if (row.entry_type !== "availability" || row.status !== "active") return false

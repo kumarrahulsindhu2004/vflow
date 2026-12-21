@@ -1,9 +1,17 @@
 import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
+import { FiCalendar, FiEdit2 } from "react-icons/fi"
 import EmptyState from "../components/EmptyState.jsx"
-import { dateOnly, indiaClock, initials, istStamp, minutesLabel, toMinutes, ymdWeekday } from "../lib/format.js"
+import MonthBar, { Legend } from "../components/MonthBar.jsx"
+import PageHeader, { Crumbs } from "../components/PageHeader.jsx"
+import Pill from "../components/Pill.jsx"
+import { dateOnly, indiaClock, istStamp, minutesLabel, toMinutes, ymdWeekday } from "../lib/format.js"
+import { branchNames } from "../lib/schedule.js"
+import { personInitials } from "./TeamPage.jsx"
 
-export default function DoctorProfile({ rows, categories, branches, hours, visits, personId, backTo = "/team", backLabel = "Back", canEdit = true }) {
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+export default function DoctorProfile({ rows, categories, branches, hours, visits, personId, backTo = "/team", canEdit = true }) {
   const { id } = useParams()
   const person = rows.find((row) => String(row._id) === String(personId || id))
   const today = istStamp(new Date()).ymd
@@ -14,17 +22,19 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
   const [picked, setPicked] = useState(null)
   const [params] = useSearchParams()
   const branchFilter = params.get("branch") || ""
-  if (!person) return <EmptyState text="That person is not on this team." to={backTo} label={backLabel} />
+  if (!person) return <div className="page"><EmptyState title="Not found" text="That person is not on this team." to={backTo} label="Back to team" /></div>
   const category = categories.find((item) => item._id === person.category_id)
   const duration = Number(category?.duration_minutes || 20)
   const mine = hours.filter((row) => String(row.user_id) === String(person._id))
-  const canCheck = person.user_type !== "admin"
+  const canCheck = person.user_type === "doctor" || mine.some((row) => row.entry_type === "availability")
   const startPad = new Date(Date.UTC(cursor.year, cursor.month - 1, 1, 12)).getUTCDay()
   const daysInMonth = new Date(Date.UTC(cursor.year, cursor.month, 0)).getUTCDate()
   const cells = [...Array(startPad).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)]
   const weekday = picked ? ymdWeekday(picked) : ""
   const shifts = picked ? mine.filter((row) => row.entry_type === "availability" && row.status === "active" && row.day_of_week === weekday && (!branchFilter || String(row.branch_id) === branchFilter)) : []
   const leave = picked ? mine.find((row) => row.entry_type === "leave" && row.status === "approved" && picked >= dateOnly(row.start_date) && picked <= dateOnly(row.end_date)) : null
+  const places = branchNames(hours, branches, person._id, person.branch_ids || [])
+  const ownVisits = (visits || []).filter((row) => String(row.user_id) === String(person._id))
 
   function toneFor(ymd) {
     const away = mine.some((row) => row.entry_type === "leave" && row.status === "approved" && ymd >= dateOnly(row.start_date) && ymd <= dateOnly(row.end_date))
@@ -60,55 +70,70 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
     setCursor({ year: next.getUTCFullYear(), month: next.getUTCMonth() + 1 })
   }
 
+  const pickedLabel = picked ? new Date(`${picked}T12:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : ""
+
   return (
-    <div className="profile">
-      <div className="page-head">
-        <div className="who">
-          <span className="avatar lg">{initials(person.name)}</span>
-          <div>
-            <h1>{person.name}</h1>
-            <p>{person.designation || person.user_type}{category ? ` · ${category.name}` : ""} · {person.email}</p>
-          </div>
-        </div>
-        <span className="row">
-          <Link className="btn back" to={backTo}>{backLabel}</Link>
-          {canEdit && <Link className="btn" to={`/team/${person._id}/edit`}>Edit profile</Link>}
-        </span>
-      </div>
+    <div className="page detail-page profile">
+      <PageHeader
+        crumbs={personId ? null : <Crumbs to={backTo} section="Team" current={person.name} />}
+        lead={<span className={`avatar lg tone-${person.user_type}`} aria-hidden="true">{personInitials(person.name)}</span>}
+        title={person.name}
+        badge={person.status !== "active" ? <Pill value={person.status} /> : null}
+        sub={`${person.designation || person.user_type}${category ? ` · ${category.name}` : ""}`}
+        actions={canEdit ? <Link className="btn" to={`/team/${person._id}/edit`}><FiEdit2 aria-hidden="true" />Edit profile</Link> : null}
+      />
+      <section className="summary-strip" aria-label="Contact and work">
+        <div><span>Phone</span><strong className="mono">{person.phone || "—"}</strong></div>
+        <div><span>Email</span><strong className="wrap">{person.email || "—"}</strong></div>
+        <div><span>Branches</span><strong>{places === "—" ? "None yet" : places}</strong></div>
+        <div><span>{canCheck ? "Appointments" : "Role"}</span><strong>{canCheck ? ownVisits.length : person.user_type}</strong></div>
+      </section>
       {canCheck && (
         <section className="cal-layout">
-          <article className="card cal-card">
-            <div className="month-bar">
-              <button type="button" className="btn light" aria-label="Previous month" onClick={() => shiftMonth(-1)}>Prev</button>
-              <strong>{new Date(Date.UTC(cursor.year, cursor.month - 1, 1)).toLocaleString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })}</strong>
-              <button type="button" className="btn light" aria-label="Next month" onClick={() => shiftMonth(1)}>Next</button>
+          <article className="panel cal-card">
+            <div className="panel-head">
+              <div>
+                <h2>Availability</h2>
+                <p>Pick a date to see which times patients can book</p>
+              </div>
             </div>
+            <MonthBar year={cursor.year} month={cursor.month} onShift={shiftMonth} />
             <div className="month-grid big">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => <span key={name} className="dow">{name}</span>)}
+              {DOW.map((name) => <span key={name} className="dow">{name}</span>)}
               {cells.map((date, index) => {
                 if (!date) return <span key={`e-${index}`} />
                 const ymd = `${cursor.year}-${String(cursor.month).padStart(2, "0")}-${String(date).padStart(2, "0")}`
                 return (
-                  <button key={ymd} type="button" className={`cal-day ${toneFor(ymd)} ${picked === ymd ? "picked" : ""}`} aria-label={ymd} aria-pressed={picked === ymd} onClick={() => setPicked(ymd)}>
+                  <button key={ymd} type="button" className={`cal-day ${toneFor(ymd)} ${picked === ymd ? "picked" : ""} ${ymd === today ? "today" : ""}`} aria-label={ymd} aria-pressed={picked === ymd} onClick={() => setPicked(ymd)}>
                     {date}
                   </button>
                 )
               })}
             </div>
-            <p className="legend"><i className="free" /> Available <i className="busy" /> Not available <i className="leave" /> Leave</p>
+            <Legend items={[["free", "Works this day"], ["busy", "Not working"], ["leave", "On leave"]]} />
           </article>
-          <article className="card">
-            <h2>{picked ? `${picked} · ${weekday}` : "Pick a date"}</h2>
-            {!picked && <p className="empty" role="status">Click a green date to see the times the patient can book.</p>}
-            {leave && <p className="empty" role="status">On leave ({leave.leave_type || "leave"}). No times this day.</p>}
-            {picked && !leave && !shifts.length && <p className="empty" role="status">Not available this day.</p>}
+          <article className="panel leave-day">
+            <div className="panel-head">
+              <div>
+                <h2>{picked ? pickedLabel : "Pick a date"}</h2>
+                {picked && <p>{duration} min slots · times in IST</p>}
+              </div>
+            </div>
+            {!picked && <EmptyState icon={FiCalendar} compact text="Choose a green date on the calendar to see open times." />}
+            {leave && <p className="empty compact" role="status">On {leave.leave_type || ""} leave. No times this day.</p>}
+            {picked && !leave && !shifts.length && <p className="empty compact" role="status">Not working on this day.</p>}
             {picked && !leave && shifts.map((row) => {
               const branch = branches.find((item) => item._id === row.branch_id)
+              const slots = slotsFor(row)
+              const open = slots.filter((slot) => slot.tone === "free").length
               return (
                 <div key={row._id} className="day-body">
-                  <strong>{branch?.name || "Branch"}</strong>
+                  <div className="day-body-head">
+                    <strong>{branch?.name || "Branch"}</strong>
+                    <span>{indiaClock(row.start_time)} – {indiaClock(row.end_time)} · {open} open</span>
+                  </div>
                   <div className="slot-grid">
-                    {slotsFor(row).map((slot) => (
+                    {slots.map((slot) => (
                       <span key={slot.start} className={`slot ${slot.tone}`}>{indiaClock(minutesLabel(slot.start))}</span>
                     ))}
                   </div>
@@ -118,7 +143,12 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
           </article>
         </section>
       )}
-      {!canCheck && <p className="empty" role="status">Clinic admins run the desk. They are not booked, so there is no schedule to check.</p>}
+      {!canCheck && (
+        <EmptyState
+          icon={FiCalendar}
+          text={person.user_type === "admin" ? "Clinic admins run the desk. They are not booked, so there is no schedule to check." : "This person is not booked, so there is no schedule to check."}
+        />
+      )}
     </div>
   )
 }

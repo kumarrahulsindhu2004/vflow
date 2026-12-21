@@ -47,7 +47,7 @@ export function conditionText(row) {
 export function patientPayload(values) {
   const conditions = (values.known_conditions || []).filter(Boolean)
   return {
-    name: values.name,
+    name: values.name?.trim() || "Unnamed patient",
     phone: values.phone,
     email: values.email,
     address: values.address,

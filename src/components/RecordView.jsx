@@ -1,30 +1,43 @@
 import { Link } from "react-router-dom"
+import { FiEdit2 } from "react-icons/fi"
 import EmptyState from "./EmptyState.jsx"
+import PageHeader, { Crumbs } from "./PageHeader.jsx"
 import Pill from "./Pill.jsx"
 
-export default function RecordView({ missing, back, backLabel, crumb, title, meta, status, editTo, fields, canEdit = true }) {
-  if (missing) return <EmptyState text={missing} to={back} label={backLabel} />
+export function Details({ fields }) {
   return (
-    <div className="visit">
-      <p className="crumb"><Link to={back}>{crumb}</Link> / {title}</p>
-      <header className="visit-head">
-        <div>
-          <h1>{title}</h1>
-          {meta && <p className="visit-meta">{meta}</p>}
+    <dl className="dl-grid">
+      {fields.map(([label, value, wide]) => (
+        <div key={label} className={wide ? "wide" : ""}>
+          <dt>{label}</dt>
+          <dd>{label === "Status" && value ? <Pill value={value} /> : value === 0 || value ? value : <span className="muted">Not added</span>}</dd>
         </div>
-        <div className="visit-actions">
-          {status ? <Pill value={status} /> : null}
-          <Link className="btn back" to={back}>Back</Link>
-          {canEdit && editTo ? <Link className="btn" to={editTo}>Edit</Link> : null}
-        </div>
-      </header>
-      <article className="visit-card">
-        <dl>
-          {fields.map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value === 0 || value ? value : "—"}</dd></div>
-          ))}
-        </dl>
-      </article>
+      ))}
+    </dl>
+  )
+}
+
+export default function RecordView({ missing, back, backLabel, crumb, title, meta, status, editTo, fields, canEdit = true, heading = "Details", lead }) {
+  if (missing) return <div className="page"><EmptyState title="Not found" text={missing} to={back} label={backLabel} /></div>
+  return (
+    <div className="page detail-page">
+      <PageHeader
+        crumbs={<Crumbs to={back} section={crumb} current={title} />}
+        lead={lead}
+        title={title}
+        badge={status ? <Pill value={status} /> : null}
+        sub={meta}
+        actions={canEdit && editTo ? (
+          <Link className="btn" to={editTo}>
+            <FiEdit2 aria-hidden="true" />
+            Edit
+          </Link>
+        ) : null}
+      />
+      <section className="panel">
+        <div className="panel-head"><h2>{heading}</h2></div>
+        <Details fields={fields.filter(([label]) => label !== "Status")} />
+      </section>
     </div>
   )
 }

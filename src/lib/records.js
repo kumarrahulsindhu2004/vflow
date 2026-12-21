@@ -91,14 +91,14 @@ export function defaults(kind, scope) {
 
 export function build(kind, values, scope) {
   if (kind === "branch") {
-    return { name: values.name, address: values.address, city: values.city, phone: values.phone, status: values.status || "active" }
+    return { name: values.name?.trim() || "Unnamed branch", address: values.address, city: values.city, phone: values.phone, status: values.status || "active" }
   }
   if (kind === "category") {
-    return { name: values.name, type: values.type, duration_minutes: Number(values.duration_minutes), price: Number(values.price), status: values.status || "active" }
+    return { name: values.name?.trim() || "Unnamed service", type: values.type, duration_minutes: Number(values.duration_minutes), price: Number(values.price), status: values.status || "active" }
   }
   if (kind === "users") {
     return {
-      name: values.name,
+      name: values.name?.trim() || "Unnamed team member",
       email: values.email,
       phone: values.phone,
       user_type: values.user_type,

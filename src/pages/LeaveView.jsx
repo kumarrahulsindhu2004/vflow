@@ -1,6 +1,12 @@
 import { useParams } from "react-router-dom"
+import { FiClock, FiSun } from "react-icons/fi"
 import RecordView from "../components/RecordView.jsx"
+import { indiaClock, indiaDate } from "../lib/format.js"
 import { leaveBack } from "../lib/schedule.js"
+
+function cap(text) {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : ""
+}
 
 export default function LeaveView({ rows, users, branches, canEdit = true, hoursEditable = true }) {
   const { id } = useParams()
@@ -14,27 +20,26 @@ export default function LeaveView({ rows, users, branches, canEdit = true, hours
       missing={row ? "" : "That leave or hours record is not on this business."}
       back={back}
       backLabel="Back to availability"
-      crumb="Check Availability"
-      title={person?.name || (availability ? "Hours" : "Leave")}
-      meta={row ? (availability ? `${row.day_of_week || "Hours"}${branch ? ` · ${branch.name}` : ""}` : `${row.leave_type || "leave"}`) : ""}
+      crumb="Availability"
+      title={availability ? `${cap(row?.day_of_week)} hours` : `${cap(row?.leave_type || "leave")} leave`}
+      lead={<span className="title-ico" aria-hidden="true">{availability ? <FiClock /> : <FiSun />}</span>}
+      meta={row ? `${person?.name || "Team member"}${availability && branch ? ` · ${branch.name}` : ""}` : ""}
       status={row?.status}
       editTo={row ? `/leave/${row._id}/edit` : "/leave"}
       canEdit={canEdit && (hoursEditable || row?.entry_type === "leave")}
+      heading={availability ? "Working hours" : "Leave details"}
       fields={row ? (availability ? [
         ["Person", person?.name],
-        ["Entry", row.entry_type],
         ["Branch", branch?.name],
-        ["Day", row.day_of_week],
-        ["From", row.start_time],
-        ["To", row.end_time],
+        ["Day", cap(row.day_of_week)],
+        ["Time", `${indiaClock(row.start_time)} – ${indiaClock(row.end_time)}`],
         ["Status", row.status],
       ] : [
         ["Person", person?.name],
-        ["Entry", row.entry_type],
-        ["Leave type", row.leave_type],
-        ["Start", row.start_date],
-        ["End", row.end_date],
-        ["Reason", row.reason],
+        ["Leave type", cap(row.leave_type)],
+        ["From", indiaDate(row.start_date)],
+        ["To", indiaDate(row.end_date)],
+        ["Reason", row.reason, true],
         ["Status", row.status],
       ]) : []}
     />

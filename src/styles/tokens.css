@@ -1,0 +1,109 @@
+:root {
+  --brand-50: #eef7f3;
+  --brand-100: #d5ede3;
+  --brand-200: #acdac8;
+  --brand-300: #7bc2a8;
+  --brand-400: #48a687;
+  --brand-500: #238a6c;
+  --brand-600: #157257;
+  --brand-700: #0f5c47;
+  --brand-800: #0c4a3a;
+  --brand-900: #0a3b2f;
+  --brand-950: #05231c;
+
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --surface-2: #f9fbfa;
+  --sunken: #eff3f1;
+  --border: #e4e9e7;
+  --border-strong: #c6cfcb;
+  --text: #14201c;
+  --text-2: #4f5c57;
+  --text-3: #7d8a85;
+  --overlay: rgba(10, 25, 20, 0.42);
+
+  --ok-text: #157a4a;
+  --ok-bg: #eaf6ef;
+  --ok-line: #bfe3cd;
+  --warn-text: #9a5b0b;
+  --warn-bg: #fdf4e3;
+  --warn-line: #f2d7a6;
+  --bad-text: #b4382a;
+  --bad-bg: #fcefec;
+  --bad-line: #f1c7bf;
+  --info-text: #2d5f9a;
+  --info-bg: #edf3fa;
+  --info-line: #c8d9ee;
+
+  --teal-50: #eaf6f8;
+  --teal-600: #237f91;
+  --slate-50: #f0f2f8;
+  --slate-600: #57618a;
+  --amber-50: #fdf6e7;
+  --amber-600: #a66a10;
+  --clay-50: #fcf0ec;
+  --clay-400: #e8a592;
+  --clay-600: #b25a43;
+
+  --chart-1: var(--brand-500);
+  --chart-1-soft: var(--brand-200);
+  --chart-2: #2b8fa3;
+  --chart-3: #d99a2b;
+  --chart-4: #7b86a8;
+  --chart-lost: #e8a592;
+
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --shadow-xs: 0 1px 2px rgba(16, 36, 30, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 36, 30, 0.04), 0 2px 6px rgba(16, 36, 30, 0.05);
+  --shadow-md: 0 4px 12px rgba(16, 36, 30, 0.07), 0 1px 3px rgba(16, 36, 30, 0.05);
+  --shadow-lg: 0 16px 40px rgba(16, 36, 30, 0.14), 0 2px 8px rgba(16, 36, 30, 0.06);
+  --ring: 0 0 0 3px rgba(35, 138, 108, 0.22);
+  --ring-bad: 0 0 0 3px rgba(180, 56, 42, 0.16);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-mid: 200ms;
+  --t-slow: 320ms;
+
+  --side-w: 252px;
+  --content-max: 1240px;
+  --pad: 32px;
+  --topbar-h: 56px;
+  --tabbar-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+[data-vertical="salon"] {
+  --brand-50: #fdf2f5;
+  --brand-100: #fbe3ea;
+  --brand-200: #f6c3d2;
+  --brand-300: #ec97b0;
+  --brand-400: #dc6a8c;
+  --brand-500: #c84b72;
+  --brand-600: #b4405f;
+  --brand-700: #96324e;
+  --brand-800: #7a2941;
+  --brand-900: #621f33;
+  --brand-950: #3a0f1d;
+  --chart-1: #c84b72;
+  --chart-1-soft: #f6c3d2;
+  --ring: 0 0 0 3px rgba(200, 75, 114, 0.22);
+}
+
+@media (max-width: 1279px) {
+  :root { --pad: 24px; }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --pad: 12px;
+    --topbar-h: 52px;
+    --tabbar-h: 60px;
+  }
+}

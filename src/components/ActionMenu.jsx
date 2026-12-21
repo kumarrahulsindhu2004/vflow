@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { FiCheck, FiEdit2, FiEye, FiMoreVertical, FiSlash, FiX } from "react-icons/fi"
+import { FiCheck, FiEdit2, FiExternalLink, FiEye, FiMoreHorizontal, FiSlash, FiX } from "react-icons/fi"
 
 const ACTION_ICONS = {
   View: FiEye,
@@ -11,6 +11,8 @@ const ACTION_ICONS = {
   Reject: FiX,
   Activate: FiCheck,
   Deactivate: FiSlash,
+  Manage: FiExternalLink,
+  "Manage desk": FiExternalLink,
 }
 
 export function useActionMenu() {
@@ -42,12 +44,12 @@ export function RowAction({ label, to, onClick, className = "btn light" }) {
     </>
   )
   if (to) {
-    return <Link className={className} to={to} aria-label={label}>{body}</Link>
+    return <Link className={className} to={to}>{body}</Link>
   }
-  return <button className={className} type="button" onClick={onClick} aria-label={label}>{body}</button>
+  return <button className={className} type="button" onClick={onClick}>{body}</button>
 }
 
-export function ActionMenu({ id, menu, setMenu, options, more = false }) {
+export function ActionMenu({ id, menu, setMenu, options, label = "Row actions" }) {
   const open = menu === id
   return (
     <div className="menu-cell row-actions">
@@ -56,25 +58,32 @@ export function ActionMenu({ id, menu, setMenu, options, more = false }) {
           <RowAction key={option.label} label={option.label} to={option.to} onClick={option.onClick} />
         ))}
       </div>
-      {more && (
-        <button
-          className="icon-btn row-more"
-          type="button"
-          aria-label="Action"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setMenu(open ? null : id)}
-        >
-          <FiMoreVertical />
-        </button>
-      )}
-      {more && open && (
+      <button
+        className="icon-btn row-more"
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setMenu(open ? null : id)}
+      >
+        <FiMoreHorizontal aria-hidden="true" />
+      </button>
+      {open && (
         <div className="menu" role="menu">
-          {options.map((option) => option.to ? (
-            <Link key={option.label} role="menuitem" to={option.to} onClick={() => setMenu(null)}>{option.label}</Link>
-          ) : (
-            <button key={option.label} type="button" role="menuitem" onClick={() => { option.onClick(); setMenu(null) }}>{option.label}</button>
-          ))}
+          {options.map((option) => {
+            const Icon = ACTION_ICONS[option.label]
+            const body = (
+              <>
+                {Icon ? <Icon aria-hidden="true" /> : <span className="menu-gap" />}
+                {option.label}
+              </>
+            )
+            return option.to ? (
+              <Link key={option.label} role="menuitem" to={option.to} onClick={() => setMenu(null)}>{body}</Link>
+            ) : (
+              <button key={option.label} type="button" role="menuitem" className={option.danger ? "danger" : ""} onClick={() => { option.onClick(); setMenu(null) }}>{body}</button>
+            )
+          })}
         </div>
       )}
     </div>

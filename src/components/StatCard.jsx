@@ -1,12 +1,18 @@
 import { Link } from "react-router-dom"
 
-export default function StatCard({ to, label, value, hint, Icon }) {
+export function KpiStrip({ label, children }) {
+  return <section className="kpis" aria-label={label}>{children}</section>
+}
+
+export default function StatCard({ to, label, value, note, Icon, tone = "brand" }) {
   return (
-    <Link className="stat" to={to} aria-label={hint ? `${label}: ${value}. ${hint}` : `${label}: ${value}`}>
-      <span className="stat-ico" aria-hidden="true">{Icon && <Icon />}</span>
-      <span className="stat-label">{label}</span>
-      <b>{value}</b>
-      {hint && <small>{hint}</small>}
+    <Link className={`kpi tone-${tone}`} to={to}>
+      <span className="kpi-label">
+        {Icon && <span className="kpi-ico" aria-hidden="true"><Icon /></span>}
+        {label}
+      </span>
+      <strong className="kpi-value">{value}</strong>
+      {note && <span className="kpi-note">{note}</span>}
     </Link>
   )
 }

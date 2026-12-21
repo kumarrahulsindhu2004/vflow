@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom"
+import { FiMapPin } from "react-icons/fi"
 import RecordView from "../components/RecordView.jsx"
 
 export default function BranchView({ rows }) {
@@ -9,15 +10,17 @@ export default function BranchView({ rows }) {
       missing={row ? "" : "That branch is not on this business."}
       back="/branches"
       backLabel="Back to branches"
-      crumb="Branch"
+      crumb="Branches"
       title={row?.name || "Branch"}
-      meta={row ? [row.city, row.address].filter(Boolean).join(" · ") : ""}
+      lead={<span className="title-ico" aria-hidden="true"><FiMapPin /></span>}
+      meta={row ? [row.address, row.city].filter(Boolean).join(", ") : ""}
       status={row?.status}
       editTo={row ? `/branches/${row._id}/edit` : "/branches"}
+      heading="Branch details"
       fields={row ? [
         ["Name", row.name],
-        ["Address", row.address],
         ["City", row.city],
+        ["Address", row.address, true],
         ["Phone", row.phone],
         ["Status", row.status],
       ] : []}

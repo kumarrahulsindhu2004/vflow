@@ -15,7 +15,11 @@ function viewportBox() {
 }
 
 function scrollerFor(field) {
-  return field.closest(".wizard-card, .screen-form, .modal, .calendar-body, .main") || document.scrollingElement
+  for (let node = field.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowY } = window.getComputedStyle(node)
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) return node
+  }
+  return document.scrollingElement
 }
 
 function keepVisible(field) {
@@ -23,7 +27,7 @@ function keepVisible(field) {
   const pad = 16
   const box = viewportBox()
   const rect = field.getBoundingClientRect()
-  const bar = document.querySelector(".act, .screen-form .form-actions")
+  const bar = document.querySelector(".act")
   const barTop = bar ? bar.getBoundingClientRect().top : box.top + box.height
   const top = box.top + pad
   const bottom = Math.min(box.top + box.height, barTop) - pad
@@ -48,9 +52,7 @@ function syncKeyboard() {
   root.style.setProperty("--kb", `${covered}px`)
   root.style.setProperty("--vvh", `${Math.round(box.height)}px`)
   root.style.setProperty("--vv-top", `${Math.round(box.top)}px`)
-  const typing = document.activeElement instanceof HTMLElement && document.activeElement.matches("input, select, textarea")
-  const keyboardLikely = covered > 80 || box.height < 600 || window.innerHeight < 600
-  document.body.classList.toggle("kb-open", covered > 80 || (typing && keyboardLikely))
+  document.body.classList.toggle("kb-open", covered > 80)
   const active = document.activeElement
   if (active instanceof HTMLElement && active.matches("input, select, textarea")) keepVisible(active)
 }

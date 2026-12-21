@@ -1,6 +1,9 @@
-import { useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
+import { FiCreditCard } from "react-icons/fi"
 import RecordView from "../components/RecordView.jsx"
 import { inr, ist } from "../lib/format.js"
+
+const METHOD = { upi: "UPI", cash: "Cash", card: "Card" }
 
 export default function PaymentView({ rows, nameOf }) {
   const { id } = useParams()
@@ -11,18 +14,20 @@ export default function PaymentView({ rows, nameOf }) {
       back="/payments"
       backLabel="Back to payments"
       crumb="Payments"
-      title={row ? nameOf.customer(row.customer_id) : "Payment"}
-      meta={row ? `Appointment #${row.appointment_id}` : ""}
+      title={row ? inr(row.amount) : "Payment"}
+      lead={<span className="title-ico" aria-hidden="true"><FiCreditCard /></span>}
+      meta={row ? `${nameOf.customer(row.customer_id)} · ${METHOD[row.method] || row.method}` : ""}
       status={row?.status}
       editTo={row ? `/payments/${row._id}/edit` : "/payments"}
+      heading="Payment details"
       fields={row ? [
         ["Patient", nameOf.customer(row.customer_id)],
-        ["Appointment", `#${row.appointment_id}`],
+        ["Appointment", <Link key="visit" className="table-link" to={`/appointments/${row.appointment_id}`}>#{row.appointment_id}</Link>],
         ["Amount", inr(row.amount)],
-        ["Method", row.method],
-        ["Status", row.status],
+        ["Method", METHOD[row.method] || row.method],
         ["Reference", row.reference_no],
-        ["Paid", row.paid_at ? ist(row.paid_at) : ""],
+        ["Paid on", row.paid_at ? `${ist(row.paid_at)} IST` : ""],
+        ["Status", row.status],
       ] : []}
     />
   )

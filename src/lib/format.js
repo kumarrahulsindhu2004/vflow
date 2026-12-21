@@ -29,7 +29,11 @@ export function indiaClock(hhmm) {
 
 export function indiaDate(value) {
   if (!value) return "—"
-  if (String(value).length === 10) return value
+  if (String(value).length === 10) {
+    const [year, month, day] = String(value).split("-").map(Number)
+    if (!year || !month || !day) return value
+    return new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(Date.UTC(year, month - 1, day, 12)))
+  }
   return new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "numeric",

@@ -14,7 +14,7 @@ export default function VisitReview({ scope, mode, person, customerId, visit }) 
   const time = visit.start_local ? indiaClock(visit.start_local.slice(11, 16)) : "—"
   return (
     <>
-      <h2>Review the visit</h2>
+      {/* <h2>Review the visit</h2> */}
       <div className="review-grid">
         <article>
           <h3>Patient</h3>

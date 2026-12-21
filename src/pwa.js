@@ -1,4 +1,4 @@
-const THEME = { healthcare: "#047857", salon: "#BE123C" }
+const THEME = { healthcare: "#157257", salon: "#B4405F" }
 
 function standalone() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
@@ -61,12 +61,15 @@ function bindPullToRefresh() {
   document.body.appendChild(indicator)
 
   function scroller() {
-    return document.querySelector(".main") || document.scrollingElement
+    const main = document.querySelector(".main")
+    if (main && main.scrollHeight > main.clientHeight && window.getComputedStyle(main).overflowY !== "visible") return main
+    return document.scrollingElement
   }
 
   document.addEventListener("touchstart", (event) => {
     const box = scroller()
     if (!box || box.scrollTop > 0 || event.touches.length !== 1) return
+    if (event.target instanceof Element && event.target.closest(".modal, .more-sheet, .side.open, .patient-drop-panel")) return
     startY = event.touches[0].clientY
     armed = true
   }, { passive: true })
@@ -102,7 +105,7 @@ function bindHaptics() {
   document.addEventListener("click", (event) => {
     const target = event.target
     if (!(target instanceof Element)) return
-    if (target.closest(".tab, .btn, .admin-pick, .nav-btn, .logout, .stat, .book-row, .branch-row")) haptic("light")
+    if (target.closest(".tab, .btn, .admin-pick, .nav-btn, .logout, .kpi, .sched-row, .bar-list-row, .chip, .slot, .day")) haptic("light")
   })
 }
 
