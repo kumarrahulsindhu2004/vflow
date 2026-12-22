@@ -196,7 +196,27 @@ export default function App() {
     toast(`${person.name} added to the team`, { text: windows.length ? `${windows.length} weekly ${windows.length === 1 ? "slot" : "slots"} saved` : undefined })
   }
 
-  function updateTeamMember(userId, { person, categoryId, draftCategory, branchIds, draftBranch, windows }) {
+  function updateTeamMember(userId, { person, categoryId, draftCategory, branchIds, draftBranch, windows, profileOnly }) {
+    if (profileOnly) {
+      setDb((current) => ({
+        ...current,
+        users: current.users.map((row) => {
+          if (String(row._id) !== String(userId)) return row
+          const next = {
+            ...row,
+            name: person.name,
+            email: person.email,
+            phone: person.phone,
+            designation: person.designation,
+            updated_at: new Date().toISOString(),
+          }
+          if (person.password) next.password_hash = person.password
+          return next
+        }),
+      }))
+      toast("Profile updated")
+      return
+    }
     setDb((current) => {
       let category = current.category
       let category_id = categoryId ? Number(categoryId) : null
@@ -489,7 +509,8 @@ export default function App() {
             <Route path="/platform/*" element={actingBusiness ? null : deskOnly} />
             <Route path="/" element={isDoctor ? <DoctorDashboard business={business} doctor={admin} scope={scope} nameOf={nameOf} /> : <Dashboard business={business} scope={scope} nameOf={nameOf} />} />
             <Route path="/business" element={<Navigate to="/" replace />} />
-            <Route path="/profile" element={isDoctor ? <DoctorProfile rows={scope.users} categories={scope.category} branches={scope.branch} hours={scope.leave_management} visits={scope.appointment} personId={admin._id} backTo="/" backLabel="Back" canEdit={false} /> : deskOnly} />
+            <Route path="/profile" element={isDoctor ? <DoctorProfile rows={scope.users} categories={scope.category} branches={scope.branch} hours={scope.leave_management} visits={scope.appointment} personId={admin._id} backTo="/" backLabel="Back" /> : deskOnly} />
+            <Route path="/profile/edit" element={isDoctor ? <PersonWizard key={admin._id} scope={scope} business={business} onSave={(payload) => updateTeamMember(admin._id, payload)} back="/profile" person={admin} selfEdit /> : deskOnly} />
             <Route path="/branches" element={isDoctor ? deskOnly : <BranchPage rows={scope.branch} query={query} setQuery={setQuery} />} />
             <Route path="/branches/new" element={isDoctor ? deskOnly : <BranchWizard onSave={add} back="/branches" />} />
             <Route path="/branches/:id/edit" element={isDoctor ? deskOnly : <EditRecord collection="branch" kind="branch" scope={scope} business={business} onUpdate={update} back="/branches" />} />

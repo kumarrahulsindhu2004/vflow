@@ -90,7 +90,7 @@ export default function DoctorProfile({ rows, categories, branches, hours, visit
         title={person.name}
         badge={person.status !== "active" ? <Pill value={person.status} /> : null}
         sub={`${person.designation || person.user_type}${category ? ` · ${category.name}` : ""}`}
-        actions={canEdit ? <Link className="btn" to={`/team/${person._id}/edit`}><FiEdit2 aria-hidden="true" />Edit profile</Link> : null}
+        actions={canEdit ? <Link className="btn" to={personId ? "/profile/edit" : `/team/${person._id}/edit`}><FiEdit2 aria-hidden="true" />Edit profile</Link> : null}
       />
       <section className="summary-strip" aria-label="Contact and work">
         <div><span>Phone</span><strong className="mono">{person.phone || "—"}</strong></div>

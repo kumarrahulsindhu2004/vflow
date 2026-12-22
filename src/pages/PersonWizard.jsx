@@ -43,7 +43,7 @@ export function EditPerson({ scope, business, onSave, back }) {
   return <PersonWizard key={person._id} scope={scope} business={business} onSave={(payload) => onSave(person._id, payload)} back={back} person={person} />
 }
 
-export default function PersonWizard({ scope, business, onSave, back, person }) {
+export default function PersonWizard({ scope, business, onSave, back, person, selfEdit = false }) {
   const navigate = useNavigate()
   const toast = useToast()
   const clinic = business.type === "healthcare"
@@ -72,15 +72,19 @@ export default function PersonWizard({ scope, business, onSave, back, person }) 
   const [touched, setTouched] = useState(false)
 
   const skipHours = role === "admin" || (clinic && role === "staff")
-  const labels = skipHours
-    ? ["Role", "Basics", "Contact", "Branches"]
-    : role === "staff"
-      ? ["Role", "Basics", "Contact", "Branches", "Hours"]
-      : makingCategory
-        ? ["Role", "Basics", "Contact", "Speciality", "Category", "Branches", "Hours"]
-        : ["Role", "Basics", "Contact", "Speciality", "Branches", "Hours"]
+  const labels = selfEdit
+    ? (makingCategory
+      ? ["Basics", "Contact", "Speciality", "Category", "Branches", "Hours"]
+      : ["Basics", "Contact", "Speciality", "Branches", "Hours"])
+    : skipHours
+      ? ["Role", "Basics", "Contact", "Branches"]
+      : role === "staff"
+        ? ["Role", "Basics", "Contact", "Branches", "Hours"]
+        : makingCategory
+          ? ["Role", "Basics", "Contact", "Speciality", "Category", "Branches", "Hours"]
+          : ["Role", "Basics", "Contact", "Speciality", "Branches", "Hours"]
   const current = labels[step]
-  const title = editing ? `Edit ${person.name}` : "New team member"
+  const title = selfEdit ? "Edit profile" : editing ? `Edit ${person.name}` : "New team member"
 
   function clear(field) {
     if (invalid === field) setInvalid("")
@@ -193,7 +197,7 @@ export default function PersonWizard({ scope, business, onSave, back, person }) 
 
   return (
     <form className="wizard book" onSubmit={(event) => event.preventDefault()}>
-      <WizardHead to={back} section="Team" title={title} labels={labels} step={step} onJump={(index) => { setInvalid(""); setStep(index) }} />
+      <WizardHead to={back} section={selfEdit ? "Profile" : "Team"} title={title} labels={labels} step={step} onJump={(index) => { setInvalid(""); setStep(index) }} />
       <section className="wizard-card step-fill">
         <div className="step-body" key={`${current}-${step}`}>
           {current === "Role" && (
