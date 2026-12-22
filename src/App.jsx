@@ -58,6 +58,7 @@ export default function App() {
   const manageBusiness = useCallback((id, path = "/") => {
     pendingBusinessId.current = id
     setQuery("")
+    setActingBusinessId(id)
     navigate(path)
   }, [navigate])
 
@@ -74,7 +75,9 @@ export default function App() {
       pendingBusinessId.current = null
       return
     }
-    if (actingBusinessId && pathname.startsWith("/platform")) setActingBusinessId(null)
+    if (actingBusinessId && pathname.startsWith("/platform") && pendingBusinessId.current == null) {
+      setActingBusinessId(null)
+    }
   }, [actingBusinessId, pathname])
 
   const scope = useMemo(() => {

@@ -50,7 +50,9 @@ function pageTitle(pathname) {
 }
 
 function PlatformCatchAll() {
-  return <Navigate to="/platform" replace />
+  const { pathname } = useLocation()
+  if (pathname.startsWith("/platform")) return <Navigate to="/platform" replace />
+  return null
 }
 
 export default function SuperDesk({ db, onCreateBusiness, onUpdateBusiness, onUpdateUser, onBusinessStatus, onExit, onManage }) {
