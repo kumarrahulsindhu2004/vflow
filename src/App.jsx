@@ -481,9 +481,8 @@ export default function App() {
         <main className="main" id="main">
           {actingBusiness && (
             <div className="super-banner" role="status">
-              <FiGlobe aria-hidden="true" />
-              <p>You are managing <strong>{business.name}</strong> as super admin. Changes apply to this business.</p>
-              <button className="btn sm light" type="button" onClick={leaveBusiness}>Back to platform</button>
+              <p>Managing <strong>{business.name}</strong> as super admin. Changes apply to this business.</p>
+              <button className="btn sm" type="button" onClick={leaveBusiness}>Back to platform</button>
             </div>
           )}
           <Routes>

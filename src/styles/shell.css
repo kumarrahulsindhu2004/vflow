@@ -348,16 +348,21 @@
 .super-banner {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 14px;
-  border: 1px solid var(--info-line);
+  gap: 16px;
+  padding: 11px 16px;
   border-radius: var(--r-md);
-  background: var(--info-bg);
-  color: var(--info-text);
+  background: var(--brand-800);
+  color: #fff;
 }
-.super-banner > svg { flex: none; width: 18px; height: 18px; }
-.super-banner p { flex: 1; min-width: 0; font-size: 13.5px; }
-.super-banner strong { font-weight: 700; }
+.super-banner p { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 500; line-height: 1.4; }
+.super-banner strong { font-weight: 600; }
+.super-banner .btn {
+  flex: none;
+  background: #fff;
+  color: var(--brand-800);
+  border-color: #fff;
+}
+.super-banner .btn:hover { background: var(--brand-50); border-color: var(--brand-50); }
 
 /* Offline banner */
 .net-banner {
@@ -588,9 +593,8 @@ html.standalone .login-brand { padding-top: calc(32px + var(--safe-t)); }
   .toasts { top: auto; bottom: calc(var(--tabbar-h) + var(--safe-b) + 10px); right: 12px; left: 12px; width: auto; }
   .login ~ .toasts { bottom: calc(12px + var(--safe-b)); }
 
-  .super-banner { flex-wrap: wrap; }
-  .super-banner p { flex-basis: calc(100% - 32px); }
-  .super-banner .btn { margin-left: 30px; }
+  .super-banner { flex-wrap: wrap; gap: 10px; }
+  .super-banner .btn { margin-left: 0; }
 }
 
 body.kb-open .tabbar { transform: translateY(110%); }
