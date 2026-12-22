@@ -18,6 +18,7 @@ import NetBanner from "../NetBanner.jsx"
 import { indiaDate, inr, ist } from "../lib/format.js"
 import { dailyTrend, moneyTotals, scheduleList, sourceSplit, upcomingCount } from "../lib/insights.js"
 import { SUPER_NAV, SUPER_PHONE_TABS } from "../lib/nav.js"
+import { AGE_FILTERS, BLOOD_GROUPS, CONDITIONS, SOURCE_LABEL, ageValue, conditionText, hasConditions, matchesAge, matchesBlood, matchesCondition } from "../lib/patients.js"
 import { blank, firstProblem, focusField, isEmail, isPhone } from "../lib/validate.js"
 import { todayLine } from "./Dashboard.jsx"
 
@@ -187,8 +188,8 @@ function usePlatformList(db) {
   return { query, setQuery, businessId, setBusinessId, needle, inBusiness, businesses: db.business }
 }
 
-function PlatformList({ db, list, title, noun, total, placeholder, actionLabel, actionPath, onManage, headers, rows, icon, emptyText, render }) {
-  const filtered = list.needle || list.businessId
+function PlatformList({ db, list, title, noun, total, placeholder, actionLabel, actionPath, onManage, headers, rows, icon, emptyText, render, extraFilters, extraActive }) {
+  const filtered = list.needle || list.businessId || extraActive
   return (
     <div className="page list-page">
       <PageHeader
@@ -201,12 +202,13 @@ function PlatformList({ db, list, title, noun, total, placeholder, actionLabel, 
           </button>
         ) : null}
       />
-      <div className="list-bar">
+      <div className="list-bar visit-bar">
         <SearchField value={list.query} onChange={list.setQuery} placeholder={placeholder} />
         <select className="filter-select" aria-label="Filter by business" value={list.businessId} onChange={(event) => list.setBusinessId(event.target.value)}>
           <option value="">All businesses</option>
           {list.businesses.map((row) => <option key={row._id} value={row._id}>{row.name}</option>)}
         </select>
+        {extraFilters}
         {actionLabel && !list.businessId && <span className="list-hint">Choose a business to add new {noun}</span>}
       </div>
       <article className="card">
@@ -272,19 +274,49 @@ function PlatformPatients({ db, onManage }) {
   const nameOf = lookup(db)
   const list = usePlatformList(db)
   const [menu, setMenu] = useActionMenu()
-  const visible = db.customer.filter((row) => list.inBusiness(row) && `${row.name} ${row.phone} ${row.email || ""} ${nameOf.business(row.business_id)}`.toLowerCase().includes(list.needle))
+  const [ageFilter, setAgeFilter] = useState("")
+  const [bloodFilter, setBloodFilter] = useState("")
+  const [conditionFilter, setConditionFilter] = useState("")
+  const visible = db.customer.filter((row) => {
+    if (!list.inBusiness(row)) return false
+    if (!matchesAge(row, ageFilter) || !matchesBlood(row, bloodFilter) || !matchesCondition(row, conditionFilter)) return false
+    const text = `${row.name} ${row.phone} ${row.email || ""} ${ageValue(row) ?? ""} ${row.blood_group || ""} ${conditionText(row)} ${SOURCE_LABEL[row.source] || row.source || ""} ${nameOf.business(row.business_id)}`.toLowerCase()
+    return text.includes(list.needle)
+  })
   return (
     <PlatformList
-      db={db} list={list} title="Patients" noun="patients" total={db.customer.length} placeholder="Search name, phone or email"
+      db={db} list={list} title="Patients" noun="patients" total={db.customer.length} placeholder="Search name, phone, blood group or condition"
       actionLabel="Add patient" actionPath="/customers/new" onManage={onManage}
-      headers={["Name", "Business", "Phone", "Email", "Status", ""]} rows={visible} icon={FiUser}
+      extraActive={Boolean(ageFilter || bloodFilter || conditionFilter)}
+      extraFilters={(
+        <>
+          <select className="filter-select" aria-label="Filter by age" value={ageFilter} onChange={(event) => setAgeFilter(event.target.value)}>
+            {AGE_FILTERS.map(([value, label]) => <option key={value || "all"} value={value}>{label}</option>)}
+          </select>
+          <select className="filter-select" aria-label="Filter by blood group" value={bloodFilter} onChange={(event) => setBloodFilter(event.target.value)}>
+            <option value="">All blood groups</option>
+            {BLOOD_GROUPS.map((group) => <option key={group} value={group}>{group}</option>)}
+            <option value="unset">Blood group not set</option>
+          </select>
+          <select className="filter-select" aria-label="Filter by known conditions" value={conditionFilter} onChange={(event) => setConditionFilter(event.target.value)}>
+            <option value="">All conditions</option>
+            <option value="any">Has a condition</option>
+            <option value="none">None</option>
+            {CONDITIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </>
+      )}
+      headers={["Name", "Business", "Phone", "Age", "Blood group", "Conditions", "Came via", "Status", ""]} rows={visible} icon={FiUser}
       emptyText="No patients yet."
       render={(row) => (
         <tr key={row._id}>
-          <td data-label="Name"><strong>{row.name}</strong></td>
+          <td data-label="Name"><strong>{row.name}</strong>{row.email && <span className="sub">{row.email}</span>}</td>
           <BusinessCell name={nameOf.business(row.business_id)} />
           <td data-label="Phone" className="mono">{row.phone || <span className="muted">—</span>}</td>
-          <td data-label="Email">{row.email || <span className="muted">—</span>}</td>
+          <td data-label="Age">{ageValue(row) == null ? <span className="muted">—</span> : ageValue(row)}</td>
+          <td data-label="Blood group">{row.blood_group ? <span className="tag">{row.blood_group}</span> : <span className="muted">—</span>}</td>
+          <td data-label="Conditions">{hasConditions(row) ? conditionText(row) : <span className="muted">{conditionText(row) === "None" ? "None" : "—"}</span>}</td>
+          <td data-label="Came via">{SOURCE_LABEL[row.source] || row.source || "—"}</td>
           <td data-label="Status"><Pill value={row.status} /></td>
           <ManageActions id={row._id} menu={menu} setMenu={setMenu} onView={() => onManage(row.business_id, `/customers/${row._id}`)} onEdit={() => onManage(row.business_id, `/customers/${row._id}/edit`)} />
         </tr>

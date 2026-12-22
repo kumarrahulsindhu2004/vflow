@@ -12,6 +12,53 @@ export const CONDITIONS = [
   ["other", "Other"],
 ]
 
+export const SOURCE_LABEL = { whatsapp: "WhatsApp", call: "Phone call", website: "Website", admin: "Front desk" }
+
+export const AGE_FILTERS = [
+  ["", "All ages"],
+  ["0-17", "Under 18"],
+  ["18-40", "18 to 40"],
+  ["41-60", "41 to 60"],
+  ["61+", "61 and over"],
+  ["unset", "Age not set"],
+]
+
+export function hasConditions(row) {
+  const list = row?.known_conditions || []
+  return list.length > 0 && !list.includes("none")
+}
+
+export function ageValue(row) {
+  if (row?.age === 0 || row?.age) return Number(row.age)
+  return null
+}
+
+export function ageBucket(row) {
+  const age = ageValue(row)
+  if (age == null || Number.isNaN(age)) return "unset"
+  if (age < 18) return "0-17"
+  if (age <= 40) return "18-40"
+  if (age <= 60) return "41-60"
+  return "61+"
+}
+
+export function matchesAge(row, filter) {
+  return !filter || ageBucket(row) === filter
+}
+
+export function matchesBlood(row, filter) {
+  if (!filter) return true
+  if (filter === "unset") return !row?.blood_group
+  return row?.blood_group === filter
+}
+
+export function matchesCondition(row, filter) {
+  if (!filter) return true
+  if (filter === "any") return hasConditions(row)
+  if (filter === "none") return !hasConditions(row)
+  return (row?.known_conditions || []).includes(filter)
+}
+
 export function emptyPatient() {
   return {
     name: "",

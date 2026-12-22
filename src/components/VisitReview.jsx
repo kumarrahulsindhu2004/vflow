@@ -20,7 +20,7 @@ export default function VisitReview({ scope, mode, person, customerId, visit }) 
           <h3>Patient</h3>
           <strong>{patient?.name || "—"}</strong>
           <span>{patient?.phone || "No phone"}{patient?.email ? ` · ${patient.email}` : ""}{patient?.age === 0 || patient?.age ? ` · ${patient.age} yrs` : ""}{patient?.blood_group ? ` · ${patient.blood_group}` : ""}{patient?.address ? ` · ${patient.address}` : ""}</span>
-          <span>{conditionText(patient)}{patient?.emergency_phone ? ` · Emergency ${patient.emergency_name || ""} ${patient.emergency_phone}` : ""}</span>
+          <span>{conditionText(patient)}</span>
         </article>
         <article>
           <h3>When</h3>

@@ -76,7 +76,6 @@ function problemsFor(kind, values) {
       [!blank(values.phone) && !isPhone(values.phone), "phone", "Phone number should have 10 to 13 digits"],
       [!blank(values.email) && !isEmail(values.email), "email", "Enter an email like name@example.com"],
       [values.age !== "" && values.age != null && (Number(values.age) < 0 || Number(values.age) > 120), "age", "Age must be between 0 and 120"],
-      [!blank(values.emergency_phone) && !isPhone(values.emergency_phone), "emergency_phone", "Emergency phone should have 10 to 13 digits"],
     ]
   }
   if (kind === "leave_management") {
@@ -268,13 +267,6 @@ export function RecordForm({ kind, scope, onSave, onSaveVisit, onSaveCustomerVis
                   </select>
                 </label>
                 <label className="full">Address <span className="optional">Optional</span><input value={values.address} onChange={set("address")} placeholder="House, street, area, city" /></label>
-              </div>
-            </fieldset>
-            <fieldset className="form-section">
-              <legend>Emergency contact</legend>
-              <div className="form-grid">
-                <label>Name <span className="optional">Optional</span><input value={values.emergency_name} onChange={set("emergency_name")} placeholder="e.g. Anita Kumar" /></label>
-                <label>Phone <span className="optional">Optional</span><input name="emergency_phone" aria-invalid={bad("emergency_phone")} type="tel" inputMode="tel" autoComplete="tel" value={values.emergency_phone} onChange={set("emergency_phone")} placeholder="10-digit mobile number" /></label>
               </div>
             </fieldset>
             <fieldset className="form-section">

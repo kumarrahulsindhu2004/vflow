@@ -20,7 +20,6 @@ export default function AppointmentDetail({ rows, branches, customers, payments,
   const branch = branches.find((item) => String(item._id) === String(row.branch_id))
   const amount = payment?.amount ?? row.price
   const patientName = customer?.name || nameOf.customer(row.customer_id)
-  const emergency = customer?.emergency_name || customer?.emergency_phone ? `${customer.emergency_name || "Contact"}${customer.emergency_phone ? ` · ${customer.emergency_phone}` : ""}` : ""
   const gender = customer?.gender ? customer.gender.charAt(0).toUpperCase() + customer.gender.slice(1) : ""
 
   return (
@@ -120,7 +119,6 @@ export default function AppointmentDetail({ rows, branches, customers, payments,
               ["Gender", gender],
               ["Blood group", customer?.blood_group ? <span key="bg" className="tag">{customer.blood_group}</span> : ""],
               ["Conditions", conditionText(customer) === "—" ? "" : conditionText(customer), true],
-              ["Emergency contact", emergency, true],
             ]} />
           </section>
         </div>

@@ -272,8 +272,30 @@
   border-radius: var(--r-md);
   background: var(--brand-50);
 }
-.visit-pay-hero span { display: block; color: var(--text-2); font-size: 12px; font-weight: 500; }
+.visit-pay-hero > div > span { display: block; color: var(--text-2); font-size: 12px; font-weight: 500; }
 .visit-pay-hero strong { display: block; margin-top: 2px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--brand-900); font-variant-numeric: tabular-nums; }
+.visit-pay-hero > .tag { flex: none; }
+
+.patient-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.patient-chips span {
+  display: inline-flex;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.patient-health-empty { margin: 0; }
+.patient-emergency {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.patient-emergency .avatar { flex: none; }
+.patient-emergency div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.patient-emergency strong { font-weight: 600; }
 
 @media (max-width: 1179px) {
   .leave-week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
